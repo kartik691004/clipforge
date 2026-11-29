@@ -1,0 +1,117 @@
+# Studio — how the three projects cooperate.
+#
+# Copy to studio/config.toml (gitignored) and edit. API keys and channel
+# credentials never go in this file: they live in the environment or in each
+# project's own config, so this file stays safe to share.
+
+[studio]
+# Where the studio keeps its own run logs.
+log_dir = "studio/.runs"
+
+# ---------------------------------------------------------------------------
+# 1. Video generation — MoneyPrinterTurbo, at the repository root.
+#    Subject/keywords in, finished video out. `python main.py` serves this API.
+# ---------------------------------------------------------------------------
+[video]
+base_url = "http://127.0.0.1:8080"
+health_path = "/ping"
+create_path = "/api/v1/videos"
+task_path = "/api/v1/tasks/{task_id}"
+# Same value as [app] api_key in MPT's config.toml. Empty = MPT runs unauthenticated.
+api_key = ""
+poll_seconds = 5
+
+# Video-model fallback order: top to bottom. Each name is an MPT `video_source`,
+# so each one spends a different provider's key. If a task fails (bad key,
+# quota, provider outage) the next source is tried with the same subject.
+#
+# Keys live in MPT's config.toml:
+#   volcengine_seedance -> volcengine_seedance_api_key
+#   metaso_minimax      -> metaso_minimax_api_key
+#   ofox                -> ofox_api_key
+#   muapi               -> muapi_api_key
+#   infistar            -> infistar_video_api_key
+#   wavespeed           -> wavespeed_api_keys (list, rotates)
+#   openai_image        -> openai_image_api_keys (list, rotates)
+#   pexels / pixabay    -> free stock footage, no generation cost
+sources = ["volcengine_seedance", "metaso_minimax", "ofox", "muapi", "pexels"]
+
+# ---------------------------------------------------------------------------
+# 2. Clip extraction — OpenClip and AutoClip, interchangeable.
+#    Long video in, vertical clips out. The engine order below is the failover
+#    order: first healthy engine wins; an unavailable engine, a refused start or
+#    a job that ends in "error" hands the same source to the next engine.
+# ---------------------------------------------------------------------------
+[clips]
+order = ["openclip", "autoclip"]
+poll_seconds = 5
+timeout_seconds = 3600
+# Start an engine that is not answering, then keep waiting on it. Detached, so
+# it survives this command finishing.
+autostart = true
+
+[clips.openclip]
+base_url = "http://127.0.0.1:8000"
+health_path = "/api/projects"
+cwd = "integrations/clippers/openclip/backend"
+python = "integrations/clippers/openclip/.venv"
+command = [
+  "{python}", "-m", "uvicorn", "api:app",
+  "--host", "127.0.0.1", "--port", "8000",
+]
+# OpenClip hardcodes api.openai.com for its "openai" provider. The local patch in
+# backend/llm.py honours this variable, which lets its clip-selection model run
+# through OmniRoute (or any OpenAI-compatible gateway) with no other change.
+env = { OPENAI_BASE_URL = "http://127.0.0.1:20128/v1" }
+
+[clips.autoclip]
+base_url = "http://127.0.0.1:8100"
+health_path = "/api/health"
+cwd = "integrations/clippers/autoclip"
+python = "integrations/clippers/autoclip/.venv"
+command = ["{bin}/autoclip", "serve", "--port", "8100", "--no-open"]
+env = { AUTOCLIP_HOME = "integrations/clippers/autoclip/.autoclip-home" }
+
+# ---------------------------------------------------------------------------
+# 3. Clip-selection models — the "which moment is worth a clip" model.
+#    Both engines speak to one of these; the first provider with a usable key
+#    wins. Keys are set per engine, never here:
+#      OpenClip -> POST /api/settings {llm_provider, llm_model, llm_api_key}
+#      AutoClip -> autoclip config set-secret <provider>   (OS keyring)
+# ---------------------------------------------------------------------------
+[models]
+order = ["gemini", "openai", "anthropic", "ollama"]
+
+# One local gateway that fronts every provider. OmniRoute (npm i -g omniroute)
+# serves :20128 and is OpenAI-compatible, so the clippers' "openai" provider can
+# point straight at it. Probing a gateway is cheap and tells us whether IT or the
+# upstream provider is the problem when a clip job dies in the analyse stage.
+[models.gateway]
+base_url = "http://127.0.0.1:20128/v1"
+health_path = "/models"
+# A provider/model pair the gateway can actually serve, not a generic alias: the
+# aliases (auto/*) route across providers, so they succeed or fail unpredictably.
+model = "antigravity/claude-sonnet-5"
+
+# ---------------------------------------------------------------------------
+# 4. Publish — one YouTube channel.
+#    Credentials are environment-only, picked up by `studio publish`:
+#      direct YouTube Data API : YOUTUBE_CLIENT_ID, YOUTUBE_CLIENT_SECRET,
+#                                YOUTUBE_REFRESH_TOKEN
+#      Upload-Post             : UPLOAD_POST_API_KEY, UPLOAD_POST_USERNAME
+#    MPT already ships an Upload-Post client (app/services/upload_post.py), so
+#    that path reuses tested code; the direct path needs the YouTube OAuth app.
+# ---------------------------------------------------------------------------
+[publish]
+target = "youtube"
+title_template = "{subject} #shorts"
+
+# ---------------------------------------------------------------------------
+# 5. Animate — topic to an animated vertical short (`studio animate`).
+#    Pictures are drawn locally by studio/cartoon.py: no image API and no key.
+#    The LLM key comes from the environment (GROQ_KEY, else GEMINI_API_KEY).
+# ---------------------------------------------------------------------------
+[animate]
+scenes = 6
+voice = "en-US-AriaNeural"
+# music = "resource/songs/output000.mp3"   # omit to use the first bundled track

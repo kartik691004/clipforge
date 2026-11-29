@@ -1,0 +1,92 @@
+.DS_Store
+/config.toml
+/config.toml.bak
+/storage/
+/.idea/
+/app/services/__pycache__
+/app/__pycache__/
+/app/config/__pycache__/
+/app/models/__pycache__/
+/app/utils/__pycache__/
+/*/__pycache__/*
+.vscode
+/**/.streamlit
+__pycache__
+logs/
+
+node_modules
+# VuePress 默认临时文件目录
+/sites/docs/.vuepress/.temp
+# VuePress 默认缓存目录
+/sites/docs/.vuepress/.cache
+# VuePress 默认构建生成的静态文件目录
+/sites/docs/.vuepress/dist
+# 模型目录
+/models/
+./models/*
+
+venv/
+.venv
+
+# Debug and test files
+CLAUDE.md
+debug/
+debug_*.py
+test_*.py
+!test/services/test_*.py
+!test/test_*.py
+streamlit.log
+.coverage
+coverage.xml
+htmlcov/
+.codegraph
+/docs/superpowers
+.understand-anything
+
+# Claude Code 订阅令牌（docker compose 自动读取），禁止提交
+.env
+
+# Vendored sub-projects (integrations/clippers/openclip, integrations/clippers/autoclip).
+# 上面针对调试脚本的 test_*.py / debug_*.py 规则会把这两个上游项目里
+# 真实存在的源码一并忽略掉，这里显式放行，避免提交时静默丢失文件。
+!/integrations/**/test_*.py
+!/integrations/**/debug_*.py
+
+# 它们各自的运行期产物（依赖、构建结果、本地数据库与临时视频）。
+/integrations/clippers/openclip/frontend/node_modules/
+/integrations/clippers/openclip/frontend/.next/
+/integrations/clippers/openclip/data/*
+!/integrations/clippers/openclip/data/.gitkeep
+/integrations/clippers/openclip/tmp/
+/integrations/clippers/autoclip/frontend/node_modules/
+/integrations/clippers/autoclip/.autoclip-home/
+/integrations/clippers/autoclip/backend/autoclip/static/
+/integrations/**/__pycache__/
+
+# Studio layer: local config may hold machine-specific URLs, never secrets.
+# API keys belong in MPT's config.toml or the environment.
+/studio/config.toml
+/studio/.runs/
+# Local API keys for the free-tier services (never committed).
+/studio/.keys.env
+# Project-local toolchain (ffmpeg build) and scratch media.
+/.tools/
+
+# YouTube OAuth: the downloaded OAuth client and the saved refresh token.
+/studio/client_secret*.json
+/studio/.youtube-token.json
+
+/archive/
+
+# Upstream ships ~148 MB of CJK font files. They are not needed for this fork's
+# Hindi/English content and would push the repository past GitHub's practical
+# push size, so they stay on disk but untracked. Copy them back from the
+# upstream repository if Chinese subtitle rendering is ever needed.
+/resource/fonts/STHeitiLight.ttc
+/resource/fonts/STHeitiMedium.ttc
+/resource/fonts/MicrosoftYaHeiNormal.ttc
+/resource/fonts/MicrosoftYaHeiBold.ttc
+
+# Vendored third-party clippers (OpenClip, AutoClip) each have their own
+# upstream repository and are cloned locally instead of committed here.
+/integrations/
