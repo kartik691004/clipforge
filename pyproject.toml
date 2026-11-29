@@ -8,8 +8,8 @@ build-backend = "hatchling.build"
 [project]
 name = "mpt"
 version = "1.3.10"
-description = "Official MoneyPrinterTurbo package with WebUI and CLI, maintained by harry0703."
-readme = "docs/pypi-description.md"
+description = "Local clip studio: long videos to captioned vertical shorts, with engine failover and YouTube/Instagram publishing."
+readme = "README.md"
 requires-python = ">=3.11"
 license = { text = "MIT" }
 dependencies = [
@@ -50,8 +50,8 @@ dependencies = [
 mpt = "app.launcher:main"
 
 [project.urls]
-Homepage = "https://github.com/harry0703/MoneyPrinterTurbo"
-Issues = "https://github.com/harry0703/MoneyPrinterTurbo/issues"
+Homepage = "https://github.com/kartik691004/clipforge"
+Issues = "https://github.com/kartik691004/clipforge/issues"
 
 [project.optional-dependencies]
 # Optional TwelveLabs (https://twelvelabs.io) video-understanding/embedding
@@ -123,7 +123,7 @@ exclude = ["**/.DS_Store", "**/__pycache__", "**/*.pyc", "**/.streamlit"]
 # 使用白名单，禁止本机配置、凭据、storage、AGENTS.md 等混入源码发行包。
 include = [
     "/app", "/cli.py", "/webui", "/config.example.toml", "/pyproject.toml",
-    "/uv.lock", "/LICENSE", "/docs/pypi-description.md", "/docs/packaging.md",
+    "/uv.lock", "/LICENSE", "/README.md", "/docs/packaging.md",
     "/test/services/test_packaging.py", "/resource/songs", "/resource/public",
     "/resource/fonts/STHeitiMedium.ttc", "/resource/fonts/MicrosoftYaHeiBold.ttc",
     "/resource/fonts/BeVietnamPro-Bold.ttf", "/resource/fonts/BeVietnamPro-Medium.ttf",
