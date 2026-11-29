@@ -90,3 +90,8 @@ htmlcov/
 # Vendored third-party clippers (OpenClip, AutoClip) each have their own
 # upstream repository and are cloned locally instead of committed here.
 /integrations/
+
+# Bundled background-music library: 24 MP3s, ~55 MB. Kept on disk but not
+# tracked, because it pushes the repository past what this connection can
+# upload in one git request. Copy it back from the upstream repository.
+/resource/songs/
